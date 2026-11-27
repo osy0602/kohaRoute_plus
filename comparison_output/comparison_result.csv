@@ -1,0 +1,5 @@
+Measure,Manual plan,KohaRoute plan,Difference (KohaRoute - manual)
+Total distance (km),89.3,84.0,-5.3 (-5.9%)
+Total duration (minutes),129,111,-18.2 (-14.1%)
+Stops per driver,KOHA01 3 / KOHA02 3,KOHA01 3 / KOHA02 3,-
+Planned weight and volume against each vehicle's capacity,"KOHA01: 100/600 kg (17%), 460/3000 L (15%); KOHA02: 60/300 kg (20%), 270/1500 L (18%)","KOHA01: 100/600 kg (17%), 490/3000 L (16%); KOHA02: 60/300 kg (20%), 240/1500 L (16%)",-
