@@ -13,7 +13,7 @@ import httpx
 
 from app.config import get_config
 
-ORS_OPTIMIZATION_URL = "https://api.openrouteservice.org/optimization"
+ORS_OPTIMIZATION_URL = "https://api.heigit.org/vroom/v0"
 DEPOT = [174.609864, -36.818826]
 
 

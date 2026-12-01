@@ -5,7 +5,7 @@ from typing import Protocol
 
 import httpx
 
-ORS_OPTIMIZATION_URL = "https://api.openrouteservice.org/optimization"
+ORS_OPTIMIZATION_URL = "https://api.heigit.org/vroom/v0"
 
 
 class RoutePlannerError(RuntimeError):

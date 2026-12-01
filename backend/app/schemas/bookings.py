@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CategoryOption(BaseModel):
@@ -64,3 +64,16 @@ class BookingTrackingResponse(BaseModel):
     address_area: str
     rejection_reason: str | None = None
     missed_message: str | None = None
+
+class FindReferenceRequest(BaseModel):
+    donor_name: str = Field(min_length=1, max_length=120)
+    contact_number: str = Field(min_length=1, max_length=32)
+    pickup_date: date
+
+class FoundReference(BaseModel):
+    reference: str
+    pickup_date: date
+    status: str
+
+class FindReferenceResponse(BaseModel):
+    bookings: list[FoundReference]

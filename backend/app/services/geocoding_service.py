@@ -16,7 +16,7 @@ import httpx
 
 from app.security import JWT_SECRET_KEY
 
-ORS_AUTOCOMPLETE_URL = "https://api.openrouteservice.org/geocode/autocomplete"
+ORS_AUTOCOMPLETE_URL = "https://api.heigit.org/pelias/v1/autocomplete"
 MIN_QUERY_LENGTH = 3
 MAX_SUGGESTIONS = 8
 SUGGESTION_TTL_SECONDS = 600

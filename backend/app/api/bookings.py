@@ -32,6 +32,9 @@ from app.schemas.bookings import (
     BookingTrackingResponse,
     CategoryOption,
     SizePresetOption,
+    FindReferenceRequest,
+    FindReferenceResponse,
+    FoundReference
 )
 from app.services.booking_rules import available_booking_dates
 from app.services.booking_service import BookingDetails, BookingValidationError, create_booking
@@ -43,9 +46,19 @@ from app.services.geocoding_service import (
 )
 from app.services.photo_service import InvalidPhotoError, prepare_photo
 from app.services.settings_service import load_business_settings
-
+from app.services.login_throttle import LoginThrottle
+from app.services.reference_recovery_service import NO_MATCH_MESSAGE, ReferenceNotFoundError, find_references, normalise_phone
 router = APIRouter(prefix="/api/bookings", tags=["bookings"])
 
+REFERENCE_LOOKUP_MAX_FAILURES = 5
+REFERENCE_LOOKUP_WINDOW_SECONDS = 15 * 60
+
+_reference_lookup_throttle = LoginThrottle(
+    REFERENCE_LOOKUP_MAX_FAILURES, REFERENCE_LOOKUP_WINDOW_SECONDS
+)
+
+def get_reference_lookup_throttle() -> LoginThrottle:
+    return _reference_lookup_throttle
 
 def get_address_search(request: Request) -> AddressSearchService:
     """Return the application's shared, cached address search service."""
@@ -77,6 +90,37 @@ def read_booking_tracking(
         missed_message=tracking.missed_message,
     )
 
+@router.post("/find-reference", response_model=FindReferenceResponse)
+def find_booking_reference(
+    payload: FindReferenceRequest,
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+    throttle: Annotated[LoginThrottle, Depends(get_reference_lookup_throttle)],
+) -> FindReferenceResponse:
+    client_key = f"ip:{request.client.host if request.client else 'unknown'}"
+    phone_key = f"phone:{normalise_phone(payload.contact_number)}"
+
+    # 1) 이미 막힌 상태면 429
+    blocked = [k for k in (client_key, phone_key) if throttle.is_blocked(k)]
+    if blocked:
+        retry_after = max(throttle.retry_after_seconds(k) for k in blocked)
+        raise HTTPException(429, "Too many attempts. Please wait and try again.",
+                            headers={"Retry-After": str(retry_after)})
+
+    # 2) 찾기. 실패하면 두 키 모두 실패 1회 기록 후 404
+    try:
+        matches = find_references(db, payload.donor_name,
+                                  payload.contact_number, payload.pickup_date)
+    except ReferenceNotFoundError as error:
+        throttle.record_failure(client_key)
+        throttle.record_failure(phone_key)
+        raise HTTPException(404, NO_MATCH_MESSAGE) from error
+
+    # 3) 성공
+    return FindReferenceResponse(bookings=[
+        FoundReference(reference=m.reference, pickup_date=m.pickup_date, status=m.status)
+        for m in matches
+    ])
 
 @router.get("/options", response_model=BookingOptionsResponse)
 def read_booking_options(db: Annotated[Session, Depends(get_db)]) -> BookingOptionsResponse:

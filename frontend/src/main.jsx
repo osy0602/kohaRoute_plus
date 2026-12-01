@@ -7,7 +7,7 @@ import { AuthProvider } from "./auth/AuthContext";
 import BookPickup from "./pages/BookPickup";
 import TrackBooking from "./pages/TrackBooking";
 import { staffRoutes } from "./routes/staffRoutes";
-
+import FindReference from "./pages/FindReference";
 function App() {
     return (
         <AuthProvider>
@@ -15,6 +15,7 @@ function App() {
                 <Route path="/" element={<Navigate to="/book" replace />} />
                 <Route path="/book" element={<BookPickup />} />
                 <Route path="/track" element={<TrackBooking />} />
+                <Route path="/track/find-reference" element={<FindReference />} />
                 {staffRoutes}
                 <Route path="*" element={<Navigate to="/book" replace />} />
             </Routes>

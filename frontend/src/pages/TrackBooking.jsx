@@ -92,6 +92,9 @@ export default function TrackBooking() {
                 <Button type="submit" variant="contained" size="large" disabled={isLoading}>
                     {isLoading ? "Checking…" : "Check booking"}
                 </Button>
+                <Link component={RouterLink} to="/track/find-reference" underline="hover">
+                Forgot your reference?
+                </Link>
             </Box>
 
             {error === "No booking found" && (

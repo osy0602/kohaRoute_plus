@@ -33,7 +33,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = REPO_ROOT / "backend" / "koharoute.db"
 ENV_FILE = REPO_ROOT / "backend" / ".env"
-ORS_DIRECTIONS_URL = "https://api.openrouteservice.org/v2/directions/driving-car"
+ORS_DIRECTIONS_URL = "https://api.heigit.org/v2/directions/driving-car"
 
 
 # ----------------------------------------------------------------------------- inputs
