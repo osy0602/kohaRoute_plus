@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.api.admin_bookings import router as admin_bookings_router
+from app.api.admin_drivers import router as admin_drivers_router
 from app.api.admin_routes import router as admin_routes_router
 from app.api.admin_vehicles import router as admin_vehicles_router
 from app.api.auth import router as auth_router
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
     application.include_router(bookings_router)
     application.include_router(admin_bookings_router)
     application.include_router(admin_vehicles_router)
+    application.include_router(admin_drivers_router)
     application.include_router(admin_routes_router)
     application.include_router(driver_routes_router)
     return application

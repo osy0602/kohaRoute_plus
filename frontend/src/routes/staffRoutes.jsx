@@ -5,7 +5,7 @@ import LoginPage from '../pages/LoginPage';
 import AdminBookingsPage from '../pages/AdminBookingsPage';
 import AdminVehiclesPage from '../pages/AdminVehiclesPage';
 import StaffHomePlaceholder from '../pages/StaffHomePlaceholder';
-
+import AdminDriversPage from '../pages/AdminDriversPage';
 const AdminRoutesPage = lazy(() => import('../pages/AdminRoutesPage'));
 const DriverRoutePage = lazy(() => import('../pages/DriverRoutePage'));
 
@@ -20,6 +20,14 @@ export const staffRoutes = (
       element={
         <RequireRole role="admin">
           <AdminVehiclesPage />
+        </RequireRole>
+      }
+    />
+      <Route
+      path="/admin/drivers"
+      element={
+        <RequireRole role="admin">
+          <AdminDriversPage />
         </RequireRole>
       }
     />

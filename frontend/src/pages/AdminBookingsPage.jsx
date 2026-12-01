@@ -248,6 +248,9 @@ export default function AdminBookingsPage() {
                     <Button component={Link} href="/admin/routes" variant="outlined">
                         Routes
                     </Button>
+                    <Button component = {Link} href = "/admin/drivers" variant = "outlined">
+                        Drivers
+                    </Button>
                     <Typography color="text.secondary">{user?.full_name}</Typography>
                     <Button variant="outlined" onClick={logout}>
                         Log out

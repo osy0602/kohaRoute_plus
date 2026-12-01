@@ -324,6 +324,7 @@ export default function AdminRoutesPage() {
                 <Stack direction="row" spacing={1.5} alignItems="center">
                     <Link component={RouterLink} to="/admin" underline="hover">Booking review</Link>
                     <Link component={RouterLink} to="/admin/vehicles" underline="hover">Vehicles</Link>
+                    <Link component={RouterLink} to="/admin/drivers" underline="hover">Drivers</Link>
                     <Typography color="text.secondary">{user?.full_name}</Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ ml: 1 }}>{lastRefresh ? `Live · refreshed ${new Intl.DateTimeFormat('en-NZ', { hour: '2-digit', minute: '2-digit' }).format(new Date(lastRefresh))}` : ''}</Typography>
                     <Button variant="outlined" onClick={logout}>Log out</Button>
