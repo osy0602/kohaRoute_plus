@@ -148,6 +148,7 @@ def create_booking(
                     stored_name=stored_name,
                     content_type=prepared.content_type,
                     size_bytes=len(prepared.content),
+                    content=prepared.content,
                 )
             )
         db.commit()

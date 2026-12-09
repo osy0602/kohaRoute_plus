@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, require_driver
@@ -146,6 +146,13 @@ def read_my_stop_photo(
         photo = get_driver_photo(db, driver, route_id, booking_id, photo_id)
     except (DriverRouteForbiddenError, DriverRouteNotFoundError) as error:
         raise _translate_access_error(error) from error
+    
+    if photo.content is not None:
+        return Response(
+            content=photo.content,
+            media_type=photo.content_type,
+            headers={"Cache-Control": "private, max-age=300"},
+        )
     photo_directory = Path(get_config().photo_storage_dir).resolve()
     photo_path = (photo_directory / photo.stored_name).resolve()
     if photo_path.parent != photo_directory or not photo_path.is_file():

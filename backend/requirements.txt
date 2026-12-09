@@ -10,3 +10,8 @@ pillow>=10,<13
 python-multipart>=0.0.9
 # Windows has no system time-zone database, so zoneinfo needs this package.
 tzdata>=2024.1
+
+# Postgres driver for the web deployment (DATABASE_URL=postgresql://...). Unused with SQLite.
+psycopg[binary]>=3.2,<4.0
+# fastapi 0.165 crashes on error responses with opentelemetry-api 1.46 (Dec 2026); remove when fixed.
+opentelemetry-api<1.46

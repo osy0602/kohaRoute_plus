@@ -34,6 +34,18 @@ def _configure_sqlite_connection(dbapi_connection, _connection_record) -> None:
     finally:
         cursor.close()
 
+def normalise_database_url(database_url: str) -> str:
+    """Make a hosted Postgres URL (Neon, Supabase, Render) usable by SQLAlchemy.
+
+    Hosts hand out ``postgres://`` or ``postgresql://`` URLs. SQLAlchemy needs the driver
+    name, so both become ``postgresql+psycopg://``. SQLite URLs are returned unchanged.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if database_url.startswith(prefix):
+            return "postgresql+psycopg://" + database_url[len(prefix):]
+    return database_url
+
+
 
 def create_db_engine(database_url: str) -> Engine:
     """Build a SQLAlchemy engine for a SQLite URL.
@@ -46,6 +58,12 @@ def create_db_engine(database_url: str) -> Engine:
         A configured engine. An in-memory database gets a single shared connection,
         otherwise each new connection would see its own empty database.
     """
+    database_url = normalise_database_url(database_url)
+    if not database_url.startswith("sqlite"):
+        # Hosted Postgres closes idle connections (Neon sleeps after 5 minutes), so test
+        # each pooled connection before use instead of failing the first request.
+        return create_engine(database_url, pool_pre_ping=True, pool_recycle=300)
+    
     engine_options: dict = {"connect_args": {"check_same_thread": False}}
     if database_url in IN_MEMORY_URLS:
         engine_options["poolclass"] = StaticPool
@@ -85,6 +103,25 @@ def create_tables(target_engine: Engine | None = None) -> None:
     Base.metadata.create_all(bind=selected_engine)
     _allow_rescheduled_bookings_in_routes(selected_engine)
     _recover_stranded_route_stops(selected_engine)
+    _add_photo_content_column(selected_engine)
+
+def _add_photo_content_column(target_engine: Engine) -> None:
+    """Add photos.content to a database created before photos were kept in the database.
+
+    ``create_all`` never adds a column to an existing table, so an older koharoute.db
+    would otherwise fail on every photo query.
+    """
+    inspector = inspect(target_engine)
+    if "photos" not in inspector.get_table_names():
+        return
+    if "content" in {column["name"] for column in inspector.get_columns("photos")}:
+        return
+    from sqlalchemy import LargeBinary
+
+    column_type = LargeBinary().compile(dialect=target_engine.dialect)
+    with target_engine.begin() as connection:
+        connection.exec_driver_sql(f"ALTER TABLE photos ADD COLUMN content {column_type}")
+
 
 
 def _allow_rescheduled_bookings_in_routes(target_engine: Engine) -> None:

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -151,6 +151,10 @@ def read_admin_photo(
     photo = db.get(Photo, photo_id)
     if photo is None or photo.booking_id != booking.id:
         raise HTTPException(status_code=404, detail="Photo not found")
+    
+    if photo.content is not None:
+        return Response(content=photo.content, media_type=photo.content_type)
+    
     photo_directory = Path(get_config().photo_storage_dir).resolve()
     photo_path = (photo_directory / photo.stored_name).resolve()
     if photo_path.parent != photo_directory or not photo_path.is_file():
