@@ -1,209 +1,191 @@
-# KohaRoute
+# 🚚 KohaRoute
 
-Pickup booking and route planning for Auckland Community Centre. Team Koha.
+![banner](/img/banner.jpg)
 
-This repository currently includes Parts 0-8: the foundation, seeded data/settings, staff login,
-donor pickup booking and tracking, Admin booking review, vehicle management, ORS route planning,
-and driver routes and pickup updates. Later features arrive one part at a time.
+**Donation pickup booking and route planning for community groups in Auckland, New Zealand.**
 
-## Folder layout
+Donors book a pickup online. An admin reviews each booking, then generates optimised routes for the day's drivers and vehicles with one click. Drivers follow their route on a phone and mark each stop Completed or Missed.
 
-```
-koharoute/
-  environment.yml        conda environment (KOHA-ROUTE, Python 3.11)
-  backend/
-    app/                 FastAPI code
-      models/            database tables (one file per table)
-      services/          business rules, booking, photo and ORS adapters
-      api/               HTTP routers
-      seed.py            `python -m app.seed` (logic) and seed_data.py (the data itself)
-      security.py        password hashing
-      config.py, database.py, timeutil.py
-    tests/               pytest tests
-    requirements*.txt    packages
-    pyproject.toml       Black, Ruff and pytest settings
-    .env.example         copy to .env for ORS key and local overrides
-  frontend/
-    src/api/             one small file per backend resource, plus a shared fetch wrapper
-    src/hooks/           reusable React logic (no screen markup)
-    src/pages/           one file per screen
-    src/theme.js         colours and type for the whole app
-  scripts/               comparison script for the Project Report (added in Part 10)
-  scripts/ors_optimization_spike.py  manual ORS max_tasks/geometry check
-```
+> **Note:** This repository continues **KohaRoute**, a 3-week team project (3 one-week agile sprints).
+> The original team repository, kept as submitted, is https://github.com/osy0602/KohaRoute.
+> Work in this repository after 2026-11-27 is my own improvement of the project.
 
-## One-time setup
+<a href="https://koharoute.onrender.com/"><img src="https://img.shields.io/badge/Live%20Demo-2E7D32?style=for-the-badge&logoColor=white"/></a>
 
-You need conda and Node.js 20 or newer.
 
+<br/>
+
+# 🔑 Try the Demo
+
+**Live demo:** [LIVE_DEMO_URL](https://koharoute.onrender.com/)
+
+> The demo runs on a free plan and sleeps after 15 minutes without visitors, so the first page can take about a minute to load.
+
+| Role | How to try | Login |
+| --- | --- | --- |
+| Donor | **Book a pickup** and **Track a booking** on the home page | No login needed |
+| Admin | **Staff login** | `admin@koharoute.test` / `KohaDemo-Admin1` |
+| Driver | **Staff login** (best on a phone) | `driver1@koharoute.test` / `KohaDemo-Driver1` |
+
+**Suggested walkthrough**
+1. As a donor, book a pickup on a weekday and keep the reference number.
+2. As the admin, approve the booking, then open **Routes**, pick that date and click **Generate**.
+3. As the driver, open the route on a phone and mark the stop **Completed** or **Missed**.
+4. Back as the admin, watch the live map and the daily totals update.
+
+> This is a shared public demo with sample data. Please don't change the demo passwords. The data may be reset at any time.
+
+<br/>
+
+# ✨ Main Features
+
+### 1. 📦 Donor Pickup Booking (US-02, US-03)
+- **Book without an account:** Donors choose a pickup date (weekdays only, closed days excluded), size and quantity, item categories, and upload 1 to 3 photos.
+- **Validated address search:** Address autocomplete uses the **OpenRouteService (ORS) Geocoding API**, limited to Auckland, so every booking has real coordinates for route planning.
+- **Private photos:** Uploaded photos are re-encoded to remove EXIF and location metadata and are only visible to the admin and the assigned driver.
+- **Track a booking:** Donors receive a reference number and can check the status (Pending, Approved, Scheduled, Completed, Missed or Rejected).
+
+![booking](img/01-booking-form.png)
+![track](img/03-track-booking.png)
+
+### 2. ✅ Admin Booking Review and Vehicles (US-04, US-05)
+- **Approve, reject or reschedule** pending bookings, with the photos and estimated weight and volume shown for each booking.
+- **Vehicle management:** Add vehicles with weight (kg) and volume capacity, used as limits when routes are generated.
+
+![admin review](img/05-admin-review.png)
+
+### 3. 🗺️ One-Click Route Generation (US-06)
+- **Optimisation with ORS:** One click sends the day's approved bookings, drivers and vehicles to the **ORS Optimization API (VROOM)**, which assigns stops to drivers and orders them within each vehicle's capacity.
+- **Road geometry:** Each route is drawn on real roads and saves its total distance, duration and planned load.
+- **Measured result:** On the demo data set, the generated plan was **5.9% shorter (84.0 km vs 89.3 km)** and **14.1% quicker (111 min vs 129 min)** than a plan made by hand on Google Maps (`scripts/compare_routes.py`).
+
+![routes](img/07-generate-routes.png)
+![comparison](img/E30-comparison-chart.jpg)
+
+### 4. 📍 Live Map and Totals (US-07, US-08)
+- **Live map:** The admin routes page shows every route and stop of the day on a Leaflet map (OpenStreetMap tiles). Each route has its own colour, Completed and Missed stops change colour, and the page refreshes automatically.
+- **Daily totals:** Planned and completed weight and volume, missed stops and number of routes for the selected day (estimates from the booking size presets).
+
+![live map](img/08-live-map.png)
+
+### 5. 📱 Driver App (US-01, US-09, US-10)
+- **Role-based login** for admins and drivers (JWT, bcrypt, login throttling).
+- **Driver route on a phone:** Stops in order, item details and photos, and a button that opens **Google Maps** navigation to the next stop.
+- **Complete or Missed:** Drivers mark each stop, with a remark for missed pickups; the booking status updates for the donor and the admin.
+
+![driver route](img/10-driver-route-mobil.png)
+
+<br/>
+
+# 🙋 My Contributions
+
+My team roles were **QA, DevOps and GitHub repository admin**, and I owned the admin user stories **US-04 to US-07**.
+
+### During the team project
+- **Repository and workflow:** Set up the monorepo (`backend/`, `frontend/`), `.gitignore`, `.env.example` files, the branch-per-user-story workflow and the team README.
+- **Route generation with ORS (US-06):** Built the proof of concept (Geocoding → Optimization → map) that the team used to decide to replace a hand-written routing algorithm with the ORS Optimization API.
+- **QA:** Wrote manual test cases for each user story in Given / When / Then form.
+- **Design diagrams:** ERD, use case, class and sequence diagrams.
+- **Windows executable:** Packaged the backend and the built frontend into a single `KohaRoute.exe` with PyInstaller, which creates and seeds its own database on first run, so the assessors could run the app without installing Python or Node.
+- **Route comparison:** Wrote `scripts/compare_routes.py`, which compares a manual plan with the KohaRoute plan on the same ORS road network.
+
+### After the assessment (this repository)
+- **Find my reference:** Donors who lose their reference number can recover it with their name, phone number and pickup date. Wrong details always get the same generic answer, and repeated failures are rate-limited.
+- **Driver account management:** A new admin page to add drivers, reset their passwords and deactivate or reactivate them (a driver with unfinished stops cannot be deactivated).
+- **ORS API migration:** Moved all ORS calls to the new `api.heigit.org` host after the old host was shut down.
+- **Free web deployment:** Packaged the app as one Docker container on **Render** with **Neon Postgres**, added Postgres support next to SQLite, moved photo storage into the database, and made the first start create the demo data once (see [Deployment](#️-deployment)).
+
+![find reference](img/04-find-reference.png)
+![drivers](img/11-admin-drivers.png)
+
+<br/>
+
+<!-- # 📐 Design
+
+![use case](docs/images/usecase.png)
+![erd](docs/images/erd.png)
+![class](docs/images/class-1-domain-model.png)
+![sequence](docs/images/sequence-2.png) -->
+
+<br/>
+
+# 🚀 Run Locally
+
+**Backend** (Python 3.11+)
 ```bash
-# Backend
-conda env create -f environment.yml
-conda activate KOHA-ROUTE
 cd backend
-python -m pip install -r requirements-dev.txt
+python -m venv .venv
+.venv\Scripts\activate          # Mac: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env          # Mac: cp .env.example .env, then add your ORS_API_KEY
+python -m app.seed              # demo data and accounts
+uvicorn app.main:app --reload
+```
 
-# Frontend (in a second terminal)
+**Frontend** (Node.js 18+)
+```bash
 cd frontend
 npm install
+npm run dev                     # http://localhost:5173
 ```
 
-## Run it
+Demo accounts are created by the seed script: `admin@koharoute.test`, `driver1@koharoute.test` (passwords in `backend/.env.example`).
 
-```bash
-# Terminal 1, from backend/ (environment KOHA-ROUTE active)
-uvicorn app.main:app --reload        # http://localhost:8000/api/health and /docs
+**Tests:** `cd backend && python -m pytest`, `cd frontend && npm test`
 
-# Terminal 2, from frontend/
-npm run dev                          # http://localhost:5173
+<br/>
+
+# ☁️ Deployment
+
+```
+GitHub (main) ──► Render Web Service (free, Docker)
+                    └─ one container: FastAPI = /api/* + React build
+                         ├─► Neon Postgres (free): bookings, users, routes, photos
+                         └─► OpenRouteService: address search, route optimisation
 ```
 
-The public start page is the donor pickup booking form. Staff use `/login`.
+| Part | Service (free tier) |
+|---|---|
+| App (FastAPI + React build in one Docker container) | Render Web Service |
+| Database (bookings, users, routes, photos) | Neon Postgres |
+| Geocoding and route optimisation | OpenRouteService (HeiGIT) |
 
-## Create the database and seed it
+**How it works**
+- **One container:** A multi-stage `Dockerfile` builds the React app with Node, then runs FastAPI on Python, which serves both the API and the built pages from the same address. No CORS setup or second service is needed. This is the same idea as the Windows `.exe` launcher.
+- **SQLite locally, Postgres online:** The app uses SQLite on a laptop and in the `.exe`, and Postgres when `DATABASE_URL` points to Neon. Only the database engine setup changed.
+- **Photos in the database:** Render's free disk is wiped on every restart, so uploaded photos are stored in Postgres instead of on disk. Existing SQLite databases get the new column automatically.
+- **First start:** `deploy/serve.py` creates the tables and the demo data only when the database is empty, so restarts and redeploys keep all data.
+- **Secrets:** The ORS key, the Neon address, the login-signing key and the demo passwords are set as environment variables on Render and are never committed. `.dockerignore` keeps any local `.env` or database file out of the image.
 
-From `backend/`, with the `KOHA-ROUTE` environment active:
+<br/>
 
-```bash
-python -m app.seed             # create tables, add anything missing (safe to repeat)
-python -m app.seed --reset     # wipe everything first, then seed (asks you to type "yes")
-```
+# 👥 Team
 
-Running it twice is safe: the second run reports "already seeded" and changes nothing.
+| <img width="150" src="https://avatars.githubusercontent.com/u/162084749?v=4"> | <img width="150" src="https://avatars.githubusercontent.com/u/199781205?v=4"> | <img width="150" src="https://avatars.githubusercontent.com/u/311896829?v=4"> | <img width="150" src="https://avatars.githubusercontent.com/u/311586675?v=4"> |
+| --- | --- | --- | --- |
+| [Seyoung Oh](https://github.com/osy0602)<br/> | [Chaw Theingi](https://github.com/chawtg) | [Daniel Banggawan](https://github.com/banggawandaniel-blip) | [Keen James Salino](https://github.com/keensalino14) |
 
-| Seeded item | On re-run |
-| --- | --- |
-| Settings (opening days, window, size presets, depot, ...) | Rewritten from `app/seed_data.py`. This is how a rule is changed in the MVP. |
-| Closed dates, categories, vehicles, demo bookings | Added only if missing; never overwritten |
-| Users (1 Admin, 3 drivers) | Added only if missing; an existing account keeps its password |
+<br/>
 
-Demo logins: `admin@koharoute.test` and `driver1@koharoute.test` to `driver3@koharoute.test`.
-Their passwords come from `SEED_ADMIN_PASSWORD` and `SEED_DRIVER_PASSWORD` (see
-`backend/.env.example`; demo use only, at least 10 characters).
+# 🏆 Skills
 
-The demo data is 10 fictional bookings: six Approved on the next open day (160 kg and 730 L in
-total, a realistic day to plan), three Pending and one Rejected. They have no photos.
+## Programming Language
+<img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white"/> <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black"/>
 
-## Test and format
+## Framework & Library
+<img src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white"/> <img src="https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black"/> <img src="https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white"/> <img src="https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white"/> <img src="https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white"/>
 
-```bash
-# backend/
-python -m pytest
-python -m ruff check .
-python -m black --check .            # drop --check to fix formatting
+## Database
+<img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white"/> <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"/>
 
-# frontend/
-npm test
-npm run format:check                 # use `npm run format` to fix
-```
+## API
+<img src="https://img.shields.io/badge/OpenRouteService-E3001B?style=for-the-badge&logoColor=white"/> <img src="https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white"/>
 
-## Configuration
+## Testing
+<img src="https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white"/> <img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white"/>
 
-Settings come from environment variables or `backend/.env` (see `.env.example`):
-`KOHA_ENV`, `DATABASE_URL` (default `backend/koharoute.db`), `CORS_ORIGINS`, `ORS_API_KEY`,
-and `PHOTO_STORAGE_DIR`. Set a unique `JWT_SECRET_KEY` outside local development. Uploaded
-photos default to `backend/uploads/photos/` and are not served as public static files.
-Business rules such as opening days and size presets are stored in the database from Part 1,
-not in configuration.
+## Deployment
+<img src="https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white"/> <img src="https://img.shields.io/badge/Render-000000?style=for-the-badge&logo=render&logoColor=white"/> <img src="https://img.shields.io/badge/Neon-00E599?style=for-the-badge&logoColor=black"/> <img src="https://img.shields.io/badge/PyInstaller-FFD43B?style=for-the-badge&logoColor=black"/>
 
-## Donor booking (Part 3)
-
-The public form loads open pickup dates, active categories, size presets, and upload limits from
-`GET /api/bookings/options`. Address autocomplete uses `GET /api/bookings/address-suggestions`
-and requires an `ORS_API_KEY`; selections are signed and expire after ten minutes. Submit a
-multipart form to `POST /api/bookings`. The backend revalidates all fields, calculates estimates,
-decodes and re-encodes JPG/PNG photos to remove metadata, and stores photos under random names.
-The confirmation contains a random reference; tracking arrives in Part 4. If address search is
-unavailable, configure a valid ORS key and retry.
-
-## Track a booking (Part 4)
-
-Donors can use `/track` or `GET /api/bookings/track/{reference}` to see the booking status and
-pickup date. The response includes only the pickup area, not the street address, donor name,
-contact number, or photo details. Rejected bookings include the Admin's reason; missed bookings
-show that the centre will contact the donor to reschedule. Unknown references return
-`No booking found`.
-
-## Admin booking review (Part 5)
-
-Admins review bookings at `/admin`. The list defaults to Pending and supports status and pickup-date
-filters. Admins can open details, including contact, description, photos, estimated load, and a map
-preview. Pending bookings can be approved or rejected with a reason; Approved or Missed bookings
-can be rescheduled to an open date. Review, transition, and photo endpoints are protected by the
-server-side Admin role guard. Photos are served from private storage only through the authenticated
-Admin photo endpoint.
-
-## Vehicle management (Part 6)
-
-Admins manage vehicles at `/admin/vehicles`. The list shows name, plate, capacity in kg and m³,
-and Active/Inactive status. Vehicles can be added or edited, but not deleted; deactivation is a
-soft status change. Plate numbers are normalized to uppercase and limited to six alphanumeric
-characters, and capacities must be positive whole numbers. Vehicle endpoints require the Admin
-role. A vehicle with a Scheduled stop on a Planned or In progress route cannot be deactivated.
-
-## Route planning (Part 7)
-
-Admins plan a date at `/admin/routes`. Select active drivers and vehicles, then Generate. The
-backend sends Approved bookings as ORS jobs with saved `[longitude, latitude]` coordinates,
-estimated whole-kilogram weights, and litre volumes. Each selected vehicle starts and ends at the
-depot from settings and receives a fair-share `max_tasks` limit. ORS is called once; the returned
-stop order, encoded geometry, distance, duration, and planned estimate totals are stored. The map
-reads only the saved route data and never calls ORS. Unassigned bookings stay Approved. Replacing
-an untouched plan calls ORS first and then replaces it in one database transaction; replacement
-is blocked if a stop is Completed or Missed. An ORS API key is required. The manual spike can be
-run from `backend/` with `python ../scripts/ors_optimization_spike.py`.
-
-## Where each coding standard is demonstrated
-
-| Standard | Examples across the current parts |
-| --- | --- |
-| Modularity and encapsulation | `config.py` (settings only), `database.py` (all SQLite details), `timeutil.py` (the only place "today" is decided), `api/health.py` (one router per feature); `settings_service` is the only code that reads setting rows; `calendar_service` is pure functions with no database; frontend split into `api/`, `hooks/`, `pages/` |
-| Performance | One cached config read (`lru_cache`); one session per request, always closed; SQLite write-ahead logging; shared in-memory connection in tests; `AbortController` cancels stale requests; indexes on booking status, pickup date, reference and photo booking; `lazy="selectin"` avoids one query per booking; all settings read in one query; seed runs in one transaction |
-| Commenting and documentation | Google-style docstrings on every public function (enforced by Ruff rule set `D`); comments explain why (for example, why `date.today()` is banned); JSDoc on the frontend helpers; the seed data cites its source and date; this README |
-| Indentation and formatting | Black and Ruff (4 spaces, 100 columns) via `pyproject.toml`; Prettier (2 spaces, single quotes) via `.prettierrc.json`; `.editorconfig` for every editor |
-| Naming conventions | `snake_case` functions and files, `PascalCase` classes and React components, `UPPER_SNAKE_CASE` constants, `camelCase` JavaScript; names follow the spec vocabulary |
-
-Part 3 keeps booking rules, address search, photo processing, persistence, API schemas, and UI in
-separate modules. ORS uses one shared async HTTP client, bounded five-minute query caching, and
-per-client rate limiting. Booking validation and image preparation happen before persistence;
-failed database writes roll back and remove any already-written photo files.
-
-## Data model (Part 1)
-
-| Table | Holds |
-| --- | --- |
-| `settings` | Business rules as key/value rows (JSON values) |
-| `closed_dates` | NZ public holidays that fall on weekdays, 2026 and 2027 |
-| `categories` | Item categories on the booking form |
-| `users` | Admin and drivers (role is checked by the database) |
-| `vehicles` | Capacity in whole kg and whole litres |
-| `bookings` | Donor requests, with estimated kg and litres and one of the six statuses |
-| `booking_categories` | Which categories a booking has |
-| `photos` | Photo metadata (random stored name; the file lives on disk) |
-| `routes` | Saved driver/vehicle plans, geometry, distance/duration and planned estimates |
-| `route_stops` | ORS-ordered booking stops and lifecycle status |
-
-## Driver routes and pickup updates (Part 8)
-
-Drivers open `/driver` to see only their assigned route for the selected day (NZ today by default),
-with the next Scheduled stop first. Stop details include donor contact, categories, description,
-photos, and a Google Maps navigation link. The route map uses the geometry saved in Part 7 and
-does not call ORS. Drivers can mark a Scheduled stop Completed or Missed; Missed requires a remark.
-The backend records the new stop/booking status, timestamp, remark, and driver, and prevents a
-driver from reading or updating another driver's route. Completed and Missed stops cannot be
-changed by a driver; Missed bookings must be rescheduled by an Admin.
-
-## Holiday data
-
-Closed dates come from the Employment New Zealand page on public holidays and anniversary
-dates (checked 15 Oct 2026). A holiday that falls on a weekend is listed on the Monday or
-Tuesday it is observed. That page warns that regional anniversary dates may contain errors, so
-confirm Auckland Anniversary Day (26 Jan 2026 and 1 Feb 2027) with the client before release.
-
-## Known limits
-
-- The Admin operational map and weight/volume totals are not built yet.
-- The size presets, vehicle capacities, categories and depot coordinates are placeholders
-  awaiting client confirmation. The depot coordinates are approximate pending a later ORS lookup.
-- There is no migration tool: the schema is created from the models. After a model change in
-  development, run `python -m app.seed --reset`.
+## Source Code Management & Communication
+<img src="https://img.shields.io/badge/Github-000000?style=for-the-badge&logo=github&logoColor=white"/> <img src="https://img.shields.io/badge/Microsoft%20Teams-6264A7?style=for-the-badge&logo=microsoftteams&logoColor=white"/>
